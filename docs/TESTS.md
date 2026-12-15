@@ -162,7 +162,7 @@ Everything uses Python's standard library, so there's nothing to install.
 | File | Purpose |
 |---|---|
 | `start-bench-server.bat` | Starts `llama-server` with one model allowed at a time |
-| `config.json` | Model names, electricity price, token limits and attempts |
+| `config.json` | Model names, electricity price, token limits, attempts, output folders and infographic text |
 | `bench/run.py` | Runs the whole process: clears memory, loads each model, runs both suites and saves every result |
 | `bench/client.py` | Talks to the server: sends prompts, times the replies and unloads models |
 | `bench/gpu.py` | Records GPU power, memory and temperature |

@@ -43,7 +43,7 @@
 | Document QA | 21/24 | 21/24 | 8/8 | 8/8 | 8/8 | 8/8 |
 | Tool calling | 12/12 | 11/12 | 4/4 | 4/4 | 4/4 | 4/4 |
 
-Gap in pass rate (Qwen4 minus Qwen3.8), with a 95% interval from resampling tasks:
+Gap in pass rate (Qwen4 35B-A3B minus Qwen3.8 27B), with a 95% interval from resampling tasks:
 
 - Thinking off: +7 points (-3 to +17)
 - Thinking low: -4 points (-13 to +4)

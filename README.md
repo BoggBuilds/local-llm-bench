@@ -102,7 +102,7 @@ This is a summary. [docs/TESTS.md](docs/TESTS.md) explains every test, how it is
 
 Needs Python 3.10 or later, an NVIDIA GPU, and Windows for the server script. There are no packages to install.
 
-1. Edit the model names in `config.json` to match your `models.ini`, and the llama.cpp folder in `start-bench-server.bat`.
+1. Set the llama.cpp folder in `start-bench-server.bat`, and check that the model names in `config.json` match your `models.ini`.
 2. Start the server with `start-bench-server.bat`. It allows one loaded model at a time.
 3. Run:
 
@@ -113,19 +113,26 @@ python -m bench.regrade
 python -m bench.report
 ```
 
-The benchmark unloads every model on that server. An interrupted run continues where it stopped; delete `results/raw.jsonl` to start again. `python tests/test_tasks.py` checks the graders.
+The benchmark unloads every model on that server. An interrupted run continues where it stopped; use a new `results_dir` to start again. `python tests/test_tasks.py` checks the graders.
 
 **The coding tasks run code written by the models on your computer.** It runs in a separate process with a time limit and a list of allowed imports. That is a guard against accidents, not a secure sandbox.
 
 ## Testing other models
 
-The tests and grading work with any chat model in your `models.ini`. Before testing new ones:
+The tests, grading, tables and infographic work for one to eight chat models. Everything specific to a comparison is in `config.json`:
 
-- Put their names in `config.json`, and give them the same context size, at least 16,384.
-- Move the old files out of `results/`, so the two sets aren't mixed.
-- Check that each model supports the thinking settings. The script sends `enable_thinking`, plus a `reasoning_effort` of `low` or `xhigh`. For a model without them, remove `low` and `xhigh` from `repeats`.
+1. Add the models to your `models.ini` with the same context size, at least 16,384.
+2. List them under `models` in `config.json`. Each name must match its section in `models.ini`. `label` is the display name; `kind`, `quant` and `slots` are optional notes shown in the infographic.
+3. Set `results_dir` and `infographic` to new paths, such as `results-new` and `docs/new.html`, so these results aren't overwritten.
+4. Replace `title` and `subtitle`, and clear `notes`. Those describe this comparison.
+5. Set `usd_per_kwh` to your electricity price.
+6. Run the same commands as above.
 
-`bench/report.py` still has to be adapted. It expects exactly two models and all three thinking settings, and the infographic's headings and notes are written for this comparison.
+**Thinking settings.** The script sends `enable_thinking`, plus a `reasoning_effort` of `low` or `xhigh`. If a model doesn't support those levels, remove `low` and `xhigh` from `repeats`.
+
+**Comparisons.** Pass-rate gaps are measured against the first model listed. The bottom-line conclusions in this README are written by hand, so write your own for a new set.
+
+**Image.** The report writes an HTML page. For a PNG, open it in a browser and take a full-page screenshot.
 
 ## Files
 

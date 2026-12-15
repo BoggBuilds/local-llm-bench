@@ -2,7 +2,7 @@
 
 Each model is tested alone: all models are unloaded through the router first, and
 the tested model is unloaded before the next one starts. Results are appended to
-results/raw.jsonl, and finished work is skipped on a rerun.
+raw.jsonl in the results folder, and finished work is skipped on a rerun.
 """
 import argparse
 import json
@@ -17,8 +17,9 @@ from .gpu import Sampler
 from .tasks import DOC, TASKS
 
 ROOT = Path(__file__).resolve().parents[1]
-CFG = json.loads((ROOT / "config.json").read_text())
-RAW = ROOT / "results" / "raw.jsonl"
+CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+RESULTS = ROOT / CFG.get("results_dir", "results")
+RAW = RESULTS / "raw.jsonl"
 
 GEN_PROMPTS = {
     "code": "Write a Python module implementing a binary search tree with insert, delete, search, "
@@ -179,7 +180,7 @@ def main():
                     help="before each model, wait until the GPU is at or below this temperature")
     ap.add_argument("--tag", default="", help="store this run separately under a name")
     a = ap.parse_args()
-    RAW.parent.mkdir(exist_ok=True)
+    RAW.parent.mkdir(parents=True, exist_ok=True)
     keep_awake()
     cl, gpu = Client(CFG["router"]), Sampler()
     try:
