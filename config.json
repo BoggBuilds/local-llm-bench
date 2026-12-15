@@ -1,0 +1,10 @@
+{
+  "router": "http://127.0.0.1:8080",
+  "models": {
+    "qwen3.8:27B": {"label": "Qwen3.8 27B", "quant": "Q4_K_M", "kind": "dense"},
+    "qwen4-35b-a3b": {"label": "Qwen4 35B-A3B", "quant": "UD-IQ4_XS", "kind": "mixture of experts"}
+  },
+  "usd_per_kwh": 0.17,
+  "max_tokens": {"off": 2048, "low": 8000, "xhigh": 8000},
+  "repeats": {"off": 3, "low": 1, "xhigh": 1}
+}

@@ -1,0 +1,5 @@
+{
+ "note": "Quick sample taken before the benchmark with BOTH models loaded (--models-max 2, Qwen4 context 16384, Qwen3.8 context 32768). Two 300-token runs per model of one coding prompt, thinking off. Not the same prompt as the main speed test, so treat the comparison as approximate.",
+ "runs": {"qwen3.8:27B": [86.81, 87.21], "qwen4-35b-a3b": [15.87, 17.03]},
+ "tokens_per_second": {"qwen3.8:27B": 87.0, "qwen4-35b-a3b": 16.5}
+}
