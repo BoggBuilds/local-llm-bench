@@ -1,10 +1,17 @@
-# Qwen3.8 27B vs Qwen4 35B-A3B on a 24 GB laptop GPU
+# Local LLM Bench
 
-A local benchmark of speed, electricity cost and answer quality, run through llama.cpp's `llama-server` on 15 December 2026.
+Compare AI models running on your own computer by speed, electricity cost and answer quality. It tests one to eight models through llama.cpp's `llama-server`, grades 46 tasks with code, and builds tables and an infographic.
 
-![Infographic comparing the two models](docs/infographic.png)
+- [Test your own models](#testing-other-models)
+- [How the tests work](docs/TESTS.md)
 
-## Result
+| Comparison | Hardware | Date |
+|---|---|---|
+| [Qwen3.8 27B vs Qwen4 35B-A3B](#qwen38-27b-vs-qwen4-35b-a3b) | RTX 5090 Laptop, 24 GB | 15 December 2026 |
+
+## Qwen3.8 27B vs Qwen4 35B-A3B
+
+![Infographic comparing the two models](results/qwen3.8-vs-qwen4/infographic.png)
 
 - **Qwen4 35B-A3B is the better default on this machine.** It writes about 1.8 times as fast, starts answering a 10,000-token prompt in 3.5 s instead of 9.8 s, and uses about half the GPU electricity per token.
 - **Quality is level at each model's best setting.** Both passed 43 of 46 tasks: Qwen3.8 with low thinking, Qwen4 with extra-high thinking. Qwen4 still averaged less time per task (10.5 s against 16.0 s).
@@ -64,7 +71,7 @@ Gap in pass rate (Qwen4 minus Qwen3.8), with a 95% interval from resampling task
 - Thinking low: -4 points (-13 to +4)
 - Thinking extra high: +9 points (+2 to +17)
 
-## Setup
+### Setup
 
 | | Qwen3.8 27B | Qwen4 35B-A3B |
 |---|---|---|
@@ -78,7 +85,7 @@ Gap in pass rate (Qwen4 minus Qwen3.8), with a 95% interval from resampling task
 
 Both used `n-gpu-layers = 99`, flash attention and `draft-mtp` speculative decoding with up to 5 draft tokens. Hardware: RTX 5090 Laptop (24 GB), Core Ultra 9 275HX, 32 GB RAM, Windows 11, on mains power. llama.cpp build b13304.
 
-## Method
+### Method
 
 This is a summary. [docs/TESTS.md](docs/TESTS.md) explains every test, how it is scored and which script runs it.
 
@@ -88,7 +95,7 @@ This is a summary. [docs/TESTS.md](docs/TESTS.md) explains every test, how it is
 - **Quality.** 46 tasks written for this benchmark: reasoning (12), coding (8), instruction following (8), document questions (8), extraction (6) and tool calling (4). Code grades every answer. Both models use the sampling settings stored in their files (temperature 1.0, top-k 20, top-p 0.95).
 - **Attempts and limits.** Thinking off: 3 attempts per task, 2,048 tokens. Low and extra high: 1 attempt, 8,000 tokens. An answer cut off at the limit counts as failed.
 
-## Limits of this test
+### Limits of this test
 
 - 46 tasks is a small set. The gaps with thinking off and low are within the margin of error.
 - This compares two specific quantized files with these settings, not the models in general. Quantization, cache precision and slot count differ.
@@ -123,20 +130,23 @@ The tests, grading, tables and infographic work for one to eight chat models. Ev
 
 1. Add the models to your `models.ini` with the same context size, at least 16,384.
 2. List them under `models` in `config.json`. Each name must match its section in `models.ini`. `label` is the display name; `kind`, `quant` and `slots` are optional notes shown in the infographic.
-3. Set `results_dir` and `infographic` to new paths, such as `results-new` and `docs/new.html`, so these results aren't overwritten.
+3. Set `results_dir` to a new folder, such as `results/gemma-vs-kimi`, so each comparison keeps its own files.
 4. Replace `title` and `subtitle`, and clear `notes`. Those describe this comparison.
 5. Set `usd_per_kwh` to your electricity price.
 6. Run the same commands as above.
 
 **Thinking settings.** The script sends `enable_thinking`, plus a `reasoning_effort` of `low` or `xhigh`. If a model doesn't support those levels, remove `low` and `xhigh` from `repeats`.
 
-**Comparisons.** Pass-rate gaps are measured against the first model listed. The bottom-line conclusions in this README are written by hand, so write your own for a new set.
+**Comparisons.** Pass-rate gaps are measured against the first model listed. The conclusions in this README are written by hand, so add your own section and a row in the table at the top.
 
-**Image.** The report writes an HTML page. For a PNG, open it in a browser and take a full-page screenshot.
+**Image.** The report writes an HTML page. For a PNG, open `infographic.html` in a browser and take a full-page screenshot.
 
 ## Files
 
-- `results/raw.jsonl`: every prompt result, answer, timing and power reading
-- `results/grades.json`: final pass or fail for each answer
-- `results/summary.json`, `results/tables.md`: the figures above
-- `docs/infographic.html`: the infographic with hover values and dark mode
+Each comparison has its own folder, such as `results/qwen3.8-vs-qwen4/`:
+
+- `raw.jsonl`: every prompt result, answer, timing and power reading
+- `grades.json`: final pass or fail for each answer
+- `summary.json`, `tables.md`: the figures shown above
+- `infographic.html`: the infographic with hover values and dark mode
+- `config.json`: the settings used

@@ -1,6 +1,6 @@
 # How the tests work
 
-This document describes every test in the Qwen3.8 27B vs Qwen4 35B-A3B benchmark: what was asked, how it was scored and which script does it. The results and conclusions are in the [README](../README.md).
+This document describes every test: what is asked, how it is scored and which script does it. The same tests run for any model. The settings and scores shown here come from the first comparison, Qwen3.8 27B vs Qwen4 35B-A3B. Its conclusions are in the [README](../README.md#qwen38-27b-vs-qwen4-35b-a3b).
 
 There are two suites:
 
@@ -162,7 +162,7 @@ Everything uses Python's standard library, so there's nothing to install.
 | File | Purpose |
 |---|---|
 | `start-bench-server.bat` | Starts `llama-server` with one model allowed at a time |
-| `config.json` | Model names, electricity price, token limits, attempts, output folders and infographic text |
+| `config.json` | Model names, electricity price, token limits, attempts, results folder and infographic text |
 | `bench/run.py` | Runs the whole process: clears memory, loads each model, runs both suites and saves every result |
 | `bench/client.py` | Talks to the server: sends prompts, times the replies and unloads models |
 | `bench/gpu.py` | Records GPU power, memory and temperature |
@@ -186,7 +186,7 @@ Failed answers were also reviewed during the run. That turned up a safety check 
 
 ## Where the results are
 
-Each line of `results/raw.jsonl` is one result. For single requests, it holds the full reply, any thinking text, timings, token counts and power readings. Final grades are in `results/grades.json`. The `passed` value in the raw file is the original grade, before the fix above.
+Everything below is in `results/qwen3.8-vs-qwen4/`. Each line of `raw.jsonl` is one result. For single requests, it holds the full reply, any thinking text, timings, token counts and power readings. Final grades are in `grades.json`. The `passed` value in the raw file is the original grade, before the fix above.
 
 ## What these tests can't tell you
 

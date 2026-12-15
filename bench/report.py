@@ -9,7 +9,7 @@ import random
 from collections import defaultdict
 from statistics import mean
 
-from .run import CFG, RAW, RESULTS, ROOT
+from .run import CFG, RAW, RESULTS
 from .tasks import TASKS
 
 MODELS = list(CFG["models"])
@@ -298,11 +298,11 @@ def main():
     s = summarise()
     sample = RESULTS / "shared_gpu_sample.json"  # optional
     shared = json.loads(sample.read_text(encoding="utf-8"))["tokens_per_second"] if sample.exists() else {}
-    page = ROOT / CFG.get("infographic", "docs/infographic.html")
-    page.parent.mkdir(parents=True, exist_ok=True)
+    # Keep the settings with the results, so config.json is free for the next comparison.
+    (RESULTS / "config.json").write_text(json.dumps(CFG, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (RESULTS / "summary.json").write_text(json.dumps(s, indent=1), encoding="utf-8")
     (RESULTS / "tables.md").write_text(tables(s), encoding="utf-8")
-    page.write_text(infographic(s, shared), encoding="utf-8")
+    (RESULTS / "infographic.html").write_text(infographic(s, shared), encoding="utf-8")
     print(tables(s))
 
 
