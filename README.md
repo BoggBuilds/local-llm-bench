@@ -150,3 +150,7 @@ Each comparison has its own folder, such as `results/qwen3.8-vs-qwen4/`:
 - `summary.json`, `tables.md`: the figures shown above
 - `infographic.html`: the infographic with hover values and dark mode
 - `config.json`: the settings used
+
+## License
+
+[MIT](LICENSE)
