@@ -1,0 +1,32 @@
+{
+  "router": "http://127.0.0.1:8080",
+  "models": {
+    "muse-glimmer-1.5-30b": {
+      "label": "Muse Glimmer, Meta GGUF",
+      "quant": "INT4 Q4_K",
+      "kind": "dense",
+      "slots": 1,
+      "lowest_thinking": "low"
+    },
+    "muse-glimmer-1.5-30b-ud": {
+      "label": "Muse Glimmer, Unsloth GGUF",
+      "quant": "UD-Q4_K_XL",
+      "kind": "dense",
+      "slots": 1,
+      "lowest_thinking": "low"
+    }
+  },
+  "usd_per_kwh": 0.17,
+  "max_tokens": {
+    "low": 8000,
+    "xhigh": 8000
+  },
+  "repeats": {
+    "low": 1,
+    "xhigh": 1
+  },
+  "results_dir": "results/muse-glimmer-meta-vs-unsloth",
+  "title": "Muse Glimmer 1.5 30B: Meta's 4-bit GGUF vs Unsloth's",
+  "subtitle": "RTX 5090 Laptop, 32 GB RAM, llama.cpp, 16K context. One model loaded at a time.",
+  "notes": "Same model and settings; only the files differ, each with its own draft model and vision projector. Muse Glimmer has no thinking-off setting, so quality is compared at low and extra-high thinking, and the speed tests use low. With only 46 tasks, small quality gaps are within the margin of error."
+}

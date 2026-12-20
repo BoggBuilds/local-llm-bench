@@ -7,8 +7,80 @@ Compare AI models running on your own computer by speed, electricity cost and an
 
 | Comparison | Hardware | Date |
 |---|---|---|
+| [Muse Glimmer 1.5 30B: Meta's 4-bit GGUF vs Unsloth's](#muse-glimmer-15-30b-metas-4-bit-gguf-vs-unsloths) | RTX 5090 Laptop, 24 GB | 20 December 2026 |
 | [Qwen4 35B-A3B vs Muse Glimmer 1.5 30B](#qwen4-35b-a3b-vs-muse-glimmer-15-30b) | RTX 5090 Laptop, 24 GB | 20 December 2026 |
 | [Qwen3.8 27B vs Qwen4 35B-A3B](#qwen38-27b-vs-qwen4-35b-a3b) | RTX 5090 Laptop, 24 GB | 15 December 2026 |
+
+## Muse Glimmer 1.5 30B: Meta's 4-bit GGUF vs Unsloth's
+
+![Infographic comparing the two files](results/muse-glimmer-meta-vs-unsloth/infographic.png)
+
+The same model in two 4-bit files of the same size: Meta's own GGUF (INT4 Q4_K) and Unsloth's UD-Q4_K_XL, which Unsloth says matches Meta's trained 4-bit weights more closely.
+
+- **No measurable difference on this laptop.** Writing speed, time to first token, VRAM and RAM use were all within a few percent. Neither came near the 200–300 tokens/s Unsloth quotes for an RTX 5090, which most likely refers to the desktop card, with about twice the memory bandwidth.
+- **Unsloth's file was about 9% slower at writing code** (80 against 88 tokens/s). Its draft model's guesses were accepted slightly less often (44% against 47%). For explanations and stories the two were level.
+- **Unsloth's file passed one more task at each thinking level** (43 against 42 at low, 44 against 43 at extra high). That fits Unsloth's claim, but it is well within the margin of error, and each file had only one attempt per task.
+
+### Speed, memory and energy
+| | Muse Glimmer, Meta GGUF | Muse Glimmer, Unsloth GGUF |
+|---|---:|---:|
+| Code, tokens/s (range) | 88 (86–91) | 80 (74–83) |
+| Explanation, tokens/s (range) | 77 (73–83) | 77 (76–79) |
+| Story, tokens/s (range) | 56 (55–58) | 55 (54–56) |
+| First token, ~905-token prompt | 0.9 s | 0.9 s |
+| First token, ~1,642-token prompt | 1.5 s | 1.5 s |
+| First token, ~3,129-token prompt | 2.7 s | 2.7 s |
+| First token, ~6,083-token prompt | 5.1 s | 5.2 s |
+| First token, ~9,038-token prompt | 7.6 s | 7.7 s |
+| Two requests at once, combined tokens/s | 63 | 59 |
+| Two requests at once, longest wait to start | 8.1 s | 6.5 s |
+| Load time | 9.1 s | 11.7 s |
+| Peak VRAM in use | 19.2 GiB | 19.1 GiB |
+| Code, GPU electricity per 1M tokens | $0.057 | $0.066 |
+| Explanation, GPU electricity per 1M tokens | $0.067 | $0.067 |
+| Story, GPU electricity per 1M tokens | $0.092 | $0.095 |
+
+### Quality
+| | Muse Glimmer, Meta GGUF | Muse Glimmer, Unsloth GGUF |
+|---|---:|---:|
+| **Thinking low: passed** | 42/46 (91%) | 43/46 (93%) |
+| Cut off at token limit | 0 | 0 |
+| Average time per task | 4.7 s | 4.5 s |
+| GPU energy per passed task | 0.14 Wh | 0.13 Wh |
+| **Thinking extra high: passed** | 43/46 (93%) | 44/46 (96%) |
+| Cut off at token limit | 3 | 2 |
+| Average time per task | 22.8 s | 21.0 s |
+| GPU energy per passed task | 0.71 Wh | 0.63 Wh |
+
+### Passed by category
+| | Muse Glimmer, Meta GGUF, low | Muse Glimmer, Unsloth GGUF, low | Muse Glimmer, Meta GGUF, extra high | Muse Glimmer, Unsloth GGUF, extra high |
+|---|---:|---:|---:|---:|
+| Reasoning | 11/12 | 11/12 | 12/12 | 11/12 |
+| Coding | 6/8 | 7/8 | 5/8 | 7/8 |
+| Instructions | 7/8 | 7/8 | 8/8 | 8/8 |
+| Extraction | 6/6 | 6/6 | 6/6 | 6/6 |
+| Document QA | 8/8 | 8/8 | 8/8 | 8/8 |
+| Tool calling | 4/4 | 4/4 | 4/4 | 4/4 |
+
+Gap in pass rate (Unsloth minus Meta), with a 95% interval from resampling tasks:
+
+- Thinking low: +2 points (-4 to +11)
+- Thinking extra high: +2 points (-4 to +11)
+
+### Setup
+
+| | Meta GGUF | Unsloth GGUF |
+|---|---|---|
+| Main file | `Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf`, 15.7 GB | `Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf`, 15.7 GB |
+| Draft model | Meta's dflash draft, 1.9 GB | Unsloth's `dflash-...-Q4_K_M.gguf`, 1.9 GB |
+| Vision projector (loaded, not used) | Meta's, 1.7 GB | Unsloth's `Q4_K_M`, 1.7 GB |
+
+Everything else was identical: context 16,384, 1 slot, KV cache q8_0 / q8_0, `draft-dflash2`, temperature 1.0, top-k 64, top-p 0.95, `reasoning-effort = low` as the server default, and low thinking for the load and speed tests. Same hardware and llama.cpp build as the comparison below.
+
+### Notes
+
+- Both files were tested in one run, and the GPU was at or below 56 °C before each started. Every request ran with only the tested file loaded, and re-grading changed no results.
+- Meta's file was also tested earlier the same day, in the comparison below. Its speeds matched within about 2%. Its quality results were identical, but that is expected rather than a sign of reliability: the benchmark uses a fixed random seed, so the same file gives the same answers. Each quality score here is a single sample.
 
 ## Qwen4 35B-A3B vs Muse Glimmer 1.5 30B
 

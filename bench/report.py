@@ -166,6 +166,7 @@ def lines(series, xmax, ymax):
                    f'<text class="tick" x="36" y="{y(v) + 4:.1f}" text-anchor="end">{v}</text>')
     for v in range(0, xmax + 1, 2000):
         out.append(f'<text class="tick" x="{x(v):.1f}" y="206" text-anchor="middle">{v:,}</text>')
+    ends = []
     for i, pts in enumerate(series):
         d = "M" + "L".join(f"{x(a):.1f} {y(b):.1f}" for a, b in pts)
         out.append(f'<path class="l{i + 1}" d="{d}"/>')
@@ -173,7 +174,13 @@ def lines(series, xmax, ymax):
             out.append(f'<circle class="s{i + 1} ring" cx="{x(a):.1f}" cy="{y(b):.1f}" r="5">'
                        f'<title>{html.escape(LABEL[MODELS[i]])}: {b:.1f} s at {a:,} tokens</title></circle>')
         a, b = pts[-1]
-        out.append(f'<text class="val" x="{x(a) + 12:.1f}" y="{y(b) + 5:.1f}">{b:.1f} s</text>')
+        ends.append([y(b) + 5, x(a) + 12, b])
+    # Spread end labels that would overlap, keeping them in the same order as the lines.
+    ends.sort()
+    for prev, cur in zip(ends, ends[1:]):
+        cur[0] = max(cur[0], prev[0] + 14)
+    for ty, tx, b in ends:
+        out.append(f'<text class="val" x="{tx:.1f}" y="{ty:.1f}">{b:.1f} s</text>')
     return f'<svg viewBox="0 0 540 226" role="img">{"".join(out)}<text class="tick" x="244" y="224" text-anchor="middle">prompt length in tokens</text></svg>'
 
 
@@ -191,7 +198,11 @@ def tiles(s, shared):
         fast, slow = max(speed, key=speed.get), min(speed, key=speed.get)
         gen = {m: s["models"][m]["speed_cool"]["gen"] for m in (fast, slow)}
         ratio = mean(gen[fast][p]["tps"] / gen[slow][p]["tps"] for p in PROMPTS)
-        out.append((f"{ratio:.1f}× faster", f"{name(fast)}'s average writing speed compared with {name(slow)}"))
+        if ratio < 1.05:
+            out.append(("Same speed", f"average writing speed within {max(1, round((ratio - 1) * 100))}% "
+                                      f"across {'all' if len(MODELS) > 2 else 'both'} models"))
+        else:
+            out.append((f"{ratio:.1f}× faster", f"{name(fast)}'s average writing speed compared with {name(slow)}"))
     else:
         out.append((f"{speed[MODELS[0]]:.0f} tok/s", "average writing speed"))
     # "off" can have several attempts per task, so show percentages when the totals differ.
