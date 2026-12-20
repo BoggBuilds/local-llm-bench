@@ -56,7 +56,7 @@ class Client:
             time.sleep(2)
 
     def chat(self, model, messages, max_tokens, mode="off", seed=1, tools=None):
-        """Stream one request. mode: off | low | xhigh (levels both models accept)."""
+        """Stream one request. mode: off, or a reasoning_effort level such as low or xhigh."""
         kw = {"enable_thinking": mode != "off"}
         if mode != "off":
             kw["reasoning_effort"] = mode

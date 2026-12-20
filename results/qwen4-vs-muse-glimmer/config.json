@@ -1,0 +1,31 @@
+{
+  "router": "http://127.0.0.1:8080",
+  "models": {
+    "qwen4-35b-a3b": {
+      "label": "Qwen4 35B-A3B",
+      "quant": "IQ4_XS",
+      "kind": "mixture of experts",
+      "slots": 2
+    },
+    "muse-glimmer-1.5-30b": {
+      "label": "Muse Glimmer 1.5 30B",
+      "quant": "INT4 Q4_K",
+      "kind": "dense",
+      "slots": 1,
+      "lowest_thinking": "low"
+    }
+  },
+  "usd_per_kwh": 0.17,
+  "max_tokens": {
+    "low": 8000,
+    "xhigh": 8000
+  },
+  "repeats": {
+    "low": 1,
+    "xhigh": 1
+  },
+  "results_dir": "results/qwen4-vs-muse-glimmer",
+  "title": "Qwen4 35B-A3B vs Muse Glimmer 1.5 30B on a 24 GB laptop GPU",
+  "subtitle": "RTX 5090 Laptop, 32 GB RAM, llama.cpp, 16K context. One model loaded at a time.",
+  "notes": "Muse Glimmer has no thinking-off setting, so quality is compared at low and extra-high thinking only, and its speed tests use low. With only 46 tasks, small quality gaps are within the margin of error. Qwen4 uses draft-mtp and Muse Glimmer uses draft-dflash2 speculative decoding. The models use different quantizations, and each uses its own sampling settings from models.ini."
+}

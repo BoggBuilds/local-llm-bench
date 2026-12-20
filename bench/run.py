@@ -88,6 +88,9 @@ class Runner:
     def __init__(self, cl, gpu, model, tag=""):
         self.cl, self.gpu, self.model, self.done = cl, gpu, model, done_keys()
         self.tag, self.prefix = tag, f"{model}|{tag}/" if tag else f"{model}|"
+        # The thinking level for the load and speed tests: "off" unless the model has no
+        # off setting, in which case config.json names its lowest level.
+        self.base = CFG["models"][model].get("lowest_thinking", "off")
 
     def one(self, key, kind, meta, messages, max_tokens, **kw):
         key = self.prefix + key
@@ -113,12 +116,12 @@ class Runner:
 
     def load(self):
         if f"{self.model}|load" in self.done:
-            self.cl.chat(self.model, user("Say OK."), 4)
+            self.cl.chat(self.model, user("Say OK."), 4, mode=self.base)
             return
         idle = self.gpu.rows[-1]
         free = system_ram_free_mib()
-        cold = self.cl.chat(self.model, user("Say OK."), 4)
-        warm = self.cl.chat(self.model, user("Say OK."), 4)
+        cold = self.cl.chat(self.model, user("Say OK."), 4, mode=self.base)
+        warm = self.cl.chat(self.model, user("Say OK."), 4, mode=self.base)
         time.sleep(2)
         save({"key": f"{self.model}|load", "model": self.model, "kind": "load",
               "reload_s": cold["wall_s"] - warm["wall_s"], "vram_before_mib": idle[2],
@@ -129,14 +132,15 @@ class Runner:
     def speed(self):
         for name, p in GEN_PROMPTS.items():
             for rep in range(3):
-                self.one(f"gen/{name}/{rep}", "gen", {"prompt": name}, user(p), 600, seed=rep + 1)
+                self.one(f"gen/{name}/{rep}", "gen", {"prompt": name}, user(p), 600, seed=rep + 1,
+                         mode=self.base)
         for k in (1, 2, 4, 8, 12):
             # A unique first line keeps any server-side prefix cache out of the measurement.
             n = int(len(DOC) * k * 0.21)
             for rep in range(3):
                 text = (f"Run {k}-{rep}.\n" + DOC * 10)[:n]
                 self.one(f"prompt/{k}/{rep}", "prompt", {"step": k},
-                         user(text + "\n\nReply with OK."), 8)
+                         user(text + "\n\nReply with OK."), 8, mode=self.base)
         for rep in range(3):
             if f"{self.prefix}pair/{rep}" in self.done:
                 continue
@@ -144,7 +148,7 @@ class Runner:
 
             def go(i):
                 res[i] = self.cl.chat(self.model, user(list(GEN_PROMPTS.values())[i]), 400,
-                                      seed=rep + 1)
+                                      seed=rep + 1, mode=self.base)
             ts = [threading.Thread(target=go, args=(i,)) for i in (0, 1)]
             [t.start() for t in ts]
             [t.join() for t in ts]
@@ -180,6 +184,9 @@ def main():
                     help="before each model, wait until the GPU is at or below this temperature")
     ap.add_argument("--tag", default="", help="store this run separately under a name")
     a = ap.parse_args()
+    for m in a.models:
+        if "off" in CFG["repeats"] and CFG["models"][m].get("lowest_thinking", "off") != "off":
+            raise SystemExit(f"{m} has no thinking-off setting: remove 'off' from repeats in config.json.")
     RAW.parent.mkdir(parents=True, exist_ok=True)
     keep_awake()
     cl, gpu = Client(CFG["router"]), Sampler()

@@ -7,7 +7,88 @@ Compare AI models running on your own computer by speed, electricity cost and an
 
 | Comparison | Hardware | Date |
 |---|---|---|
+| [Qwen4 35B-A3B vs Muse Glimmer 1.5 30B](#qwen4-35b-a3b-vs-muse-glimmer-15-30b) | RTX 5090 Laptop, 24 GB | 20 December 2026 |
 | [Qwen3.8 27B vs Qwen4 35B-A3B](#qwen38-27b-vs-qwen4-35b-a3b) | RTX 5090 Laptop, 24 GB | 15 December 2026 |
+
+## Qwen4 35B-A3B vs Muse Glimmer 1.5 30B
+
+![Infographic comparing the two models](results/qwen4-vs-muse-glimmer/infographic.png)
+
+- **Qwen4 35B-A3B stays the faster choice.** It writes about 1.9 times as fast, starts answering a 10,000-token prompt in 3.4 s instead of 7.8 s, and uses about half the GPU electricity per token.
+- **Quality is level.** Both passed 43 of 46 tasks with extra-high thinking and failed the same 3 coding tasks, all by running out of tokens. With low thinking, Muse Glimmer passed 42 and Qwen4 41, a gap within the margin of error.
+- **Low thinking is the better setting for Muse Glimmer.** With extra-high thinking it wrote about 3 times as much reasoning as Qwen4 and took 23.2 s per task against 9.6 s, for the same score.
+- **Muse Glimmer is far lighter on system RAM.** Loading it took about 1.8 GiB of free RAM, against about 17.3 GiB for Qwen4, which left almost none. It also loads in 9 s instead of 22 s.
+- **Muse Glimmer cannot turn thinking off.** It accepts low, medium, high and extra high only, and defaults to extra high. This comparison therefore leaves thinking off out. Qwen4's thinking-off result is in the [previous comparison](#qwen38-27b-vs-qwen4-35b-a3b).
+
+### Speed, memory and energy
+| | Qwen4 35B-A3B | Muse Glimmer 1.5 30B |
+|---|---:|---:|
+| Code, tokens/s (range) | 184 (144–206) | 87 (85–91) |
+| Explanation, tokens/s (range) | 135 (132–136) | 75 (72–80) |
+| Story, tokens/s (range) | 95 (88–101) | 56 (54–57) |
+| First token, ~861-token prompt | 0.5 s | 0.9 s |
+| First token, ~1,680-token prompt | 0.7 s | 1.5 s |
+| First token, ~3,350-token prompt | 1.2 s | 2.8 s |
+| First token, ~6,650-token prompt | 2.3 s | 5.2 s |
+| First token, ~9,959-token prompt | 3.4 s | 7.8 s |
+| Two requests at once, combined tokens/s | 141 | 61 |
+| Two requests at once, longest wait to start | 0.4 s | 8.1 s |
+| Load time | 21.9 s | 9.3 s |
+| Peak VRAM in use | 20.2 GiB | 19.2 GiB |
+| Code, GPU electricity per 1M tokens | $0.025 | $0.058 |
+| Explanation, GPU electricity per 1M tokens | $0.036 | $0.066 |
+| Story, GPU electricity per 1M tokens | $0.050 | $0.091 |
+
+### Quality
+| | Qwen4 35B-A3B | Muse Glimmer 1.5 30B |
+|---|---:|---:|
+| **Thinking low: passed** | 41/46 (89%) | 42/46 (91%) |
+| Cut off at token limit | 1 | 0 |
+| Average time per task | 5.3 s | 4.9 s |
+| GPU energy per passed task | 0.16 Wh | 0.14 Wh |
+| **Thinking extra high: passed** | 43/46 (93%) | 43/46 (93%) |
+| Cut off at token limit | 3 | 3 |
+| Average time per task | 9.6 s | 23.2 s |
+| GPU energy per passed task | 0.27 Wh | 0.70 Wh |
+
+### Passed by category
+| | Qwen4 35B-A3B, low | Muse Glimmer 1.5 30B, low | Qwen4 35B-A3B, extra high | Muse Glimmer 1.5 30B, extra high |
+|---|---:|---:|---:|---:|
+| Reasoning | 11/12 | 11/12 | 12/12 | 12/12 |
+| Coding | 6/8 | 6/8 | 5/8 | 5/8 |
+| Instructions | 6/8 | 7/8 | 8/8 | 8/8 |
+| Extraction | 6/6 | 6/6 | 6/6 | 6/6 |
+| Document QA | 8/8 | 8/8 | 8/8 | 8/8 |
+| Tool calling | 4/4 | 4/4 | 4/4 | 4/4 |
+
+Gap in pass rate (Muse Glimmer minus Qwen4), with a 95% interval from resampling tasks:
+
+- Thinking low: +2 points (-4 to +11)
+- Thinking extra high: +0 points (+0 to +0)
+
+### Setup
+
+| | Qwen4 35B-A3B | Muse Glimmer 1.5 30B |
+|---|---|---|
+| Type | Mixture of experts | Dense, with a vision encoder |
+| Quantization | UD-IQ4_XS (Unsloth) | INT4 Q4_K |
+| File size | 32.0 GB, of which 11.5 GB is an n-gram embedding table | 15.7 GB, plus a 1.9 GB draft model and a 1.7 GB vision projector |
+| Context | 16,384 | 16,384 |
+| Parallel slots | 2 | 1 |
+| KV cache (keys / values) | q8_0 / q4_0 | q8_0 / q8_0 |
+| Load mode | mmap | none |
+| Speculative decoding | `draft-mtp`, up to 5 draft tokens | `draft-dflash2` with its draft model |
+| Sampling | Settings stored in the file (temperature 1.0, top-k 20, top-p 0.95) | Model card settings in `models.ini` (temperature 1.0, top-k 64, top-p 0.95) |
+| Thinking for the load and speed tests | Off | Low, its lowest setting |
+
+Both used `n-gpu-layers = 99` and flash attention. The vision projector was loaded but not used, since every test is text only. Same hardware as below, llama.cpp build 13494.
+
+### Notes
+
+- The method is the same as in the comparison below, with three differences. Quality uses low and extra-high thinking only, with one attempt per task and 8,000 tokens. Both models were tested in one run, and the GPU was at or below 56 °C before each model started. Muse Glimmer's speed tests ran with low thinking. The first token counts whether it is thinking or answer text, so its first-token times still measure how fast it reads the prompt.
+- Every request ran with only the tested model loaded, and re-grading changed no results.
+- Qwen4's results matched the earlier run: the same scores at low and extra high, and writing speeds within a few percent.
+- With one slot, Muse Glimmer's second request waited 8.1 s in the two-requests test, which explains most of its lower combined speed.
 
 ## Qwen3.8 27B vs Qwen4 35B-A3B
 
@@ -136,6 +217,8 @@ The tests, grading, tables and infographic work for one to eight chat models. Ev
 6. Run the same commands as above.
 
 **Thinking settings.** The script sends `enable_thinking`, plus a `reasoning_effort` of `low` or `xhigh`. If a model doesn't support those levels, remove `low` and `xhigh` from `repeats`.
+
+Some models have no thinking-off setting. For those, add `"lowest_thinking": "low"` (or their lowest level) to the model's entry in `config.json`, and remove `off` from `repeats` and `max_tokens`. The load and speed tests then use that level, and the run stops early if `off` is still listed. Check the model's chat template: a model may ignore `enable_thinking: false` and think anyway.
 
 **Comparisons.** Pass-rate gaps are measured against the first model listed. The conclusions in this README are written by hand, so add your own section and a row in the table at the top.
 
