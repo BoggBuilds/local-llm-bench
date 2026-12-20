@@ -7,9 +7,67 @@ Compare AI models running on your own computer by speed, electricity cost and an
 
 | Comparison | Hardware | Date |
 |---|---|---|
+| [Muse Glimmer 1.5 30B with and without dflash](#muse-glimmer-15-30b-with-and-without-dflash) | RTX 5090 Laptop, 24 GB | 20 December 2026 |
 | [Muse Glimmer 1.5 30B: Meta's 4-bit GGUF vs Unsloth's](#muse-glimmer-15-30b-metas-4-bit-gguf-vs-unsloths) | RTX 5090 Laptop, 24 GB | 20 December 2026 |
 | [Qwen4 35B-A3B vs Muse Glimmer 1.5 30B](#qwen4-35b-a3b-vs-muse-glimmer-15-30b) | RTX 5090 Laptop, 24 GB | 20 December 2026 |
 | [Qwen3.8 27B vs Qwen4 35B-A3B](#qwen38-27b-vs-qwen4-35b-a3b) | RTX 5090 Laptop, 24 GB | 15 December 2026 |
+
+## Muse Glimmer 1.5 30B with and without dflash
+
+![Infographic comparing Muse Glimmer with and without dflash](results/muse-glimmer-dflash-on-vs-off/infographic.png)
+
+Unsloth's UD-Q4_K_XL file, run twice: once with its dflash draft model (`draft-dflash2`) and once without. Nothing else changed, and the vision projector was left out of both.
+
+- **dflash makes writing about twice as fast.** Code went from 36 to 80 tokens/s and explanations from 35 to 77, 2.2 times as fast. Stories gained less, 35 to 55 (1.6 times), because they are harder for the draft model to predict: its guesses were accepted 28% of the time, against 55–57% for code and explanations.
+- **Quality is unchanged.** Both passed 43 of 46 tasks with low thinking. The average task took 4.6 s with dflash and 11.3 s without.
+- **It costs 2.4 GiB of VRAM** (17.3 against 14.9 GiB) and uses less than half the GPU electricity per token for code and explanations.
+- **It does not speed up reading the prompt.** Time to first token was the same, about 7.6 s for a 9,000-token prompt.
+- **Without dflash, speed was about 35 tokens/s for every kind of text.** Without the vision projector, the file with dflash used 1.8 GiB less VRAM than in the comparison below.
+
+### Speed, memory and energy
+| | Muse with dflash | Muse without dflash |
+|---|---:|---:|
+| Code, tokens/s (range) | 80 (73–84) | 36 (35–36) |
+| Explanation, tokens/s (range) | 77 (76–79) | 35 (35–35) |
+| Story, tokens/s (range) | 55 (54–55) | 35 (35–35) |
+| First token, ~905-token prompt | 0.9 s | 0.9 s |
+| First token, ~1,642-token prompt | 1.5 s | 1.6 s |
+| First token, ~3,129-token prompt | 2.7 s | 2.8 s |
+| First token, ~6,083-token prompt | 5.1 s | 5.2 s |
+| First token, ~9,038-token prompt | 7.6 s | 7.7 s |
+| Two requests at once, combined tokens/s | 59 | 33 |
+| Two requests at once, longest wait to start | 8.0 s | 12.8 s |
+| Load time | 5.9 s | 5.0 s |
+| Peak VRAM in use | 17.3 GiB | 14.9 GiB |
+| Code, GPU electricity per 1M tokens | $0.059 | $0.142 |
+| Explanation, GPU electricity per 1M tokens | $0.066 | $0.144 |
+| Story, GPU electricity per 1M tokens | $0.093 | $0.144 |
+
+### Quality
+| | Muse with dflash | Muse without dflash |
+|---|---:|---:|
+| **Thinking low: passed** | 43/46 (93%) | 43/46 (93%) |
+| Cut off at token limit | 0 | 0 |
+| Average time per task | 4.6 s | 11.3 s |
+| GPU energy per passed task | 0.13 Wh | 0.34 Wh |
+
+### Passed by category
+| | Muse with dflash, low | Muse without dflash, low |
+|---|---:|---:|
+| Reasoning | 11/12 | 11/12 |
+| Coding | 7/8 | 7/8 |
+| Instructions | 7/8 | 7/8 |
+| Extraction | 6/6 | 6/6 |
+| Document QA | 8/8 | 8/8 |
+| Tool calling | 4/4 | 4/4 |
+
+Gap in pass rate (without minus with dflash), with a 95% interval from resampling tasks:
+
+- Thinking low: +0 points (-7 to +7)
+
+### Setup
+
+Unsloth's `Muse-Glimmer-1.5-30B-UD-Q4_K_XL.gguf` with context 16,384, 1 slot, KV cache q8_0 / q8_0, temperature 1.0, top-k 64, top-p 0.95 and low thinking. With dflash, it also loaded Unsloth's `dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf` draft model with `spec-type = draft-dflash2`, proposing up to 3 tokens at a time (the default). Same hardware and llama.cpp build as the comparisons below. Both settings were tested in one run, with the GPU at or below 56 °C before each. Every request ran with only the tested setting loaded, and re-grading changed no results. Quality was tested with low thinking only, one attempt per task.
 
 ## Muse Glimmer 1.5 30B: Meta's 4-bit GGUF vs Unsloth's
 
