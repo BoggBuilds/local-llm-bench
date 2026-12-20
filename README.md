@@ -15,7 +15,7 @@ Compare AI models running on your own computer by speed, electricity cost and an
 ![Infographic comparing the two models](results/qwen4-vs-muse-glimmer/infographic.png)
 
 - **Qwen4 35B-A3B stays the faster choice.** It writes about 1.9 times as fast, starts answering a 10,000-token prompt in 3.4 s instead of 7.8 s, and uses about half the GPU electricity per token.
-- **Quality is level.** Both passed 43 of 46 tasks with extra-high thinking and failed the same 3 coding tasks, all by running out of tokens. With low thinking, Muse Glimmer passed 42 and Qwen4 41, a gap within the margin of error.
+- **Quality is level on these 46 tasks.** Both passed 43 of 46 tasks with extra-high thinking and failed the same 3 coding tasks, all by running out of tokens. With low thinking, Muse Glimmer passed 42 and Qwen4 41, a gap within the margin of error.
 - **Low thinking is the better setting for Muse Glimmer.** With extra-high thinking it wrote about 3 times as much reasoning as Qwen4 and took 23.2 s per task against 9.6 s, for the same score.
 - **Muse Glimmer is far lighter on system RAM.** Loading it took about 1.8 GiB of free RAM, against about 17.3 GiB for Qwen4, which left almost none. It also loads in 9 s instead of 22 s.
 - **Muse Glimmer cannot turn thinking off.** It accepts low, medium, high and extra high only, and defaults to extra high. This comparison therefore leaves thinking off out. Qwen4's thinking-off result is in the [previous comparison](#qwen38-27b-vs-qwen4-35b-a3b).
@@ -89,6 +89,10 @@ Both used `n-gpu-layers = 99` and flash attention. The vision projector was load
 - Every request ran with only the tested model loaded, and re-grading changed no results.
 - Qwen4's results matched the earlier run: the same scores at low and extra high, and writing speeds within a few percent.
 - With one slot, Muse Glimmer's second request waited 8.1 s in the two-requests test, which explains most of its lower combined speed.
+
+### Compared with published benchmarks
+
+Published results favour Muse Glimmer on hard tasks, especially long, multi-step coding and agent work, while Qwen4 scores higher on closed-book knowledge. This test cannot confirm or rule that out. Its tasks are short, both models passed 43 of 46, and they failed the same 3, so the test has little room to separate them. It also caps answers at 8,000 tokens, where published benchmarks allow far longer reasoning, and its tool tasks are single calls rather than multi-step agent work. It tests 4-bit files on llama.cpp. Read these results as a guide for short tasks such as questions, extraction and document Q&A, where the two scored the same and Qwen4 was about twice as fast. For long coding or agent work, the published benchmarks are the better guide.
 
 ## Qwen3.8 27B vs Qwen4 35B-A3B
 
